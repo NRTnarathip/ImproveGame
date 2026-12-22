@@ -1,6 +1,7 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.GameData;
 
 namespace ImproveGame;
 
@@ -8,31 +9,56 @@ public sealed partial class ModEntry : Mod
 {
     public static ModEntry Instance { get; private set; } = null!;
     public Harmony harmony { get; private set; } = null!;
+    public ModConfig Config { get; private set; } = new();
     public static bool IsModLoaded(string id) => Instance.Helper.ModRegistry.IsLoaded(id);
 
-    ModLanguageChanger modLanguageCore = null!;
     public override void Entry(IModHelper helper)
     {
         //Initialize
         Instance = this;
         Logger.Init(this);
+        Config = Helper.ReadConfig<ModConfig>();
 
         //ready
         harmony = new Harmony(Helper.ModRegistry.ModID);
         harmony.PatchAll();
-        modLanguageCore = new(this);
 
-        Helper.Events.GameLoop.SaveLoaded += GameLoop_SaveLoaded;
         Helper.Events.Content.AssetReady += Content_AssetReady;
+        Helper.Events.GameLoop.SaveLoaded += GameLoop_SaveLoaded;
     }
 
-    void Content_AssetReady(object? sender, StardewModdingAPI.Events.AssetReadyEventArgs e)
+    private void Content_AssetReady(object? sender, StardewModdingAPI.Events.AssetReadyEventArgs e)
     {
-        // auto detect mod language 
         if (e.Name.Name.Equals("Data/AdditionalLanguages"))
-        {
-            modLanguageCore.ApplyModLanguage();
-        }
+            ApplySavedModLanguage();
+    }
+
+    private void ApplySavedModLanguage()
+    {
+        string? preferredId = Config.PreferredModLanguageId;
+        if (string.IsNullOrWhiteSpace(preferredId))
+            return;
+
+        List<ModLanguage> modLanguages = Game1.content.Load<List<ModLanguage>>("Data/AdditionalLanguages");
+        var targetModLanguage = modLanguages.FirstOrDefault(language => language.Id == preferredId);
+        if (targetModLanguage == null)
+            return;
+
+        if (LocalizedContentManager.CurrentLanguageCode == LocalizedContentManager.LanguageCode.mod
+            && LocalizedContentManager.CurrentModLanguage?.Id == targetModLanguage.Id)
+            return;
+
+        LocalizedContentManager.SetModLanguage(targetModLanguage);
+    }
+
+    public void SavePreferredModLanguage(string? modLanguageId)
+    {
+        string normalized = modLanguageId ?? "";
+        if (Config.PreferredModLanguageId == normalized)
+            return;
+
+        Config.PreferredModLanguageId = normalized;
+        Helper.WriteConfig(Config);
     }
 
     private void GameLoop_SaveLoaded(object? sender, StardewModdingAPI.Events.SaveLoadedEventArgs e)
