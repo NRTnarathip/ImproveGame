@@ -38,7 +38,7 @@ dotnet build ImproveGame.csproj -c Release -p:Platform=ARM64 --nologo
 ```
 
 Outputs go to `bin/ARM64/Release/net9.0/` (`ImproveGame.dll`, `manifest.json`,
-`ImproveGame 2.0.2.zip`).
+`ImproveGame 2.1.0.zip`).
 
 ### ModBuildConfig Notes
 
