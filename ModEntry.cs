@@ -1,17 +1,16 @@
 ﻿using HarmonyLib;
 using StardewModdingAPI;
-using StardewValley.GameData;
 using StardewValley;
 
 namespace ImproveGame;
 
 public sealed partial class ModEntry : Mod
 {
-    public static ModEntry Instance { get; private set; }
-    public Harmony harmony { get; private set; }
+    public static ModEntry Instance { get; private set; } = null!;
+    public Harmony harmony { get; private set; } = null!;
     public static bool IsModLoaded(string id) => Instance.Helper.ModRegistry.IsLoaded(id);
 
-    ModLanguageChanger modLanguageCore;
+    ModLanguageChanger modLanguageCore = null!;
     public override void Entry(IModHelper helper)
     {
         //Initialize
@@ -46,10 +45,9 @@ public sealed partial class ModEntry : Mod
 
         // patch the HUD clock for any mod language that defines a time format
         // (e.g. Thai ELL.StardewValleyTHAI, Ukrainian Pereclaw.ukrainizacija, ...)
-        List<ModLanguage> modLanguages = Game1.content.Load<List<ModLanguage>>("Data\\AdditionalLanguages");
-        var targetModLanguage = modLanguages.FirstOrDefault();
-        if (!string.IsNullOrWhiteSpace(targetModLanguage?.ClockTimeFormat)
-            || !string.IsNullOrWhiteSpace(targetModLanguage?.TimeFormat))
-            DayTimeMoneyBoxThaiFormat.ApplyPatch(Instance.harmony);
+        var modLanguage = LocalizedContentManager.CurrentModLanguage;
+        if (!string.IsNullOrWhiteSpace(modLanguage?.ClockTimeFormat)
+            || !string.IsNullOrWhiteSpace(modLanguage?.TimeFormat))
+            DayTimeMoneyBoxClockFormat.ApplyPatch(Instance.harmony);
     }
 }

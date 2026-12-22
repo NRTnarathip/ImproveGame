@@ -6,8 +6,8 @@ namespace ImproveGame;
 
 public sealed class ModLanguageChanger
 {
-    public static ModLanguageChanger Instance { get; private set; }
-    Mod mod;
+    public static ModLanguageChanger Instance { get; private set; } = null!;
+    Mod mod = null!;
     public static LogLevel LangaugeModLogLevel = LogLevel.Debug;
     public ModLanguageChanger(Mod mod)
     {
@@ -46,7 +46,7 @@ public sealed class ModLanguageChanger
     }
     bool CheckCanApplyModLanguage()
     {
-        List<ModLanguage> modLanguages = Game1.content.Load<List<ModLanguage>>("Data\\AdditionalLanguages");
+        List<ModLanguage> modLanguages = Game1.content.Load<List<ModLanguage>>("Data/AdditionalLanguages");
         if (modLanguages.Count == 0)
         {
             Logger.Log("Not found any mod language");
@@ -73,15 +73,15 @@ public sealed class ModLanguageChanger
             Logger.Log($"Current languageCode: {LocalizedContentManager.CurrentLanguageCode}", LangaugeModLogLevel);
         }
     }
-    void SetLanguageToEnglish(string arg1 = null, string[] arg2 = null)
+    void SetLanguageToEnglish()
     {
         LocalizedContentManager.CurrentLanguageCode = LocalizedContentManager.LanguageCode.en;
         Logger.Log($"Done set language: English", LogLevel.Info);
     }
-    void SetLanguageToMod(string cmd = default, string[] args = default)
+    void SetLanguageToMod()
     {
         Logger.Log($"Try set language to mod.", LogLevel.Info);
-        List<ModLanguage> modLanguages = Game1.content.Load<List<ModLanguage>>("Data\\AdditionalLanguages");
+        List<ModLanguage> modLanguages = Game1.content.Load<List<ModLanguage>>("Data/AdditionalLanguages");
         if (modLanguages.Count == 0)
         {
             Logger.Log("Not found any mod language");
@@ -112,7 +112,7 @@ public sealed class ModLanguageChanger
         }
         else
         {
-            Logger.Log($"Error try to mod languageID: {targetModLanguage} ");
+            Logger.Log($"Error try to mod languageID: {targetModLanguage.Id} ");
         }
     }
 }

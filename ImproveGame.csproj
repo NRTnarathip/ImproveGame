@@ -21,6 +21,8 @@
 		<!--Build Config-->
 		<EnableModDeploy>false</EnableModDeploy>
 		<EnableHarmony>true</EnableHarmony>
+		<!-- Android game assemblies annotate APIs as platform-specific; mods target Android anyway -->
+		<NoWarn>$(NoWarn);CA1416</NoWarn>
 
 		<!-- Android reference folder (merged game assemblies + SMAPI, configured in game.local.props) -->
 		<GamePath Condition="'$(GamePath)' == '' AND '$(GameSMAPIAndroidDir)' != ''">$(GameSMAPIAndroidDir)</GamePath>

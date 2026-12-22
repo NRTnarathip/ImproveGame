@@ -7,10 +7,18 @@ if errorlevel 1 (
 )
 
 adb push "bin/ARM64/Release/net9.0/ImproveGame.dll" "/storage/emulated/0/Android/data/%AppName%/files/Mods/ImproveGame"
+if errorlevel 1 (
+    echo Failed to push ImproveGame.dll.
+    exit /b 0
+)
 adb push "bin/ARM64/Release/net9.0/manifest.json" "/storage/emulated/0/Android/data/%AppName%/files/Mods/ImproveGame"
+if errorlevel 1 (
+    echo Failed to push manifest.json.
+    exit /b 0
+)
 
 set "Activity="
-for /f "skip=1 delims=" %%A in ('adb shell cmd package resolve-activity --brief %AppName% 2^>nul') do set "Activity=%%A"
+for /f "delims=" %%A in ('adb shell cmd package resolve-activity --brief %AppName% 2^>nul ^| findstr "/"') do set "Activity=%%A"
 if not defined Activity (
     echo Launcher activity not found for %AppName%.
     exit /b 0
