@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    Copy this file to game.local.props (gitignored) and set GameSMAPIAndroidDir
+    to your own merged Android game + SMAPI reference folder.
+
+    The folder is flat (no smapi-internal subfolder) and must contain:
+      Stardew Valley.dll               (copy of Assemblies-1.6.15.3\StardewValley.dll, renamed to "Stardew Valley.dll")
+      StardewValley.GameData.dll       (from Assemblies-1.6.15.3)
+      MonoGame.Framework.dll           (from Assemblies-1.6.15.3)
+      xTile.dll                        (from Assemblies-1.6.15.3)
+      StardewModdingAPI.dll            (from SMAPI-Android-1.6\src\SMAPI\bin\ARM64\Android)
+      0Harmony.dll                     (from SMAPI-Android-1.6\src\SMAPI\bin\ARM64\Android)
+      SMAPI.Toolkit.CoreInterfaces.dll (from SMAPI-Android-1.6\src\SMAPI\bin\ARM64\Android)
+  -->
+  <PropertyGroup>
+    <GameSMAPIAndroidDir>C:\path\to\Assemblies-1.6.15.3-SMAPI-Android</GameSMAPIAndroidDir>
+  </PropertyGroup>
+</Project>

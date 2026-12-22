@@ -1,7 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+	<!-- Local machine configuration (gitignored; see game.local.props.example) -->
+	<Import Project="$(MSBuildProjectDirectory)\game.local.props" Condition="Exists('$(MSBuildProjectDirectory)\game.local.props')" />
+
 	<PropertyGroup>
-		<TargetFramework>net6.0</TargetFramework>
+		<TargetFramework>net9.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
@@ -19,6 +22,11 @@
 		<EnableModDeploy>false</EnableModDeploy>
 		<EnableHarmony>true</EnableHarmony>
 
+		<!-- Android reference folder (merged game assemblies + SMAPI, configured in game.local.props) -->
+		<GamePath Condition="'$(GamePath)' == '' AND '$(GameSMAPIAndroidDir)' != ''">$(GameSMAPIAndroidDir)</GamePath>
+		<!-- Stop ModBuildConfig from silently falling back to a desktop Steam install when local config is missing -->
+		<GamePath Condition="'$(GamePath)' == ''">$(MSBuildProjectDirectory)</GamePath>
+
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -27,7 +35,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.4.1" />
 		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
 	</ItemGroup>
 
@@ -37,7 +44,46 @@
 		</None>
 	</ItemGroup>
 
-	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+	<!-- Require local Android game + SMAPI reference setup before building -->
+	<Target Name="ValidateGameSMAPIAndroidDir" BeforeTargets="BeforeBuild">
+		<Error Condition="'$(GameSMAPIAndroidDir)' == ''"
+			Text="GameSMAPIAndroidDir is not configured. Copy game.local.props.example to game.local.props (gitignored) and set GameSMAPIAndroidDir to your merged Android game + SMAPI reference folder." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND !Exists('$(GameSMAPIAndroidDir)')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' does not exist." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND Exists('$(GameSMAPIAndroidDir)') AND !Exists('$(GameSMAPIAndroidDir)\Stardew Valley.dll')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' is missing 'Stardew Valley.dll' (copy of StardewValley.dll from Assemblies-1.6.15.3)." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND Exists('$(GameSMAPIAndroidDir)') AND !Exists('$(GameSMAPIAndroidDir)\StardewValley.GameData.dll')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' is missing 'StardewValley.GameData.dll'." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND Exists('$(GameSMAPIAndroidDir)') AND !Exists('$(GameSMAPIAndroidDir)\MonoGame.Framework.dll')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' is missing 'MonoGame.Framework.dll'." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND Exists('$(GameSMAPIAndroidDir)') AND !Exists('$(GameSMAPIAndroidDir)\xTile.dll')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' is missing 'xTile.dll'." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND Exists('$(GameSMAPIAndroidDir)') AND !Exists('$(GameSMAPIAndroidDir)\StardewModdingAPI.dll')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' is missing 'StardewModdingAPI.dll' (from SMAPI-Android-1.6\src\SMAPI\bin\ARM64\Android)." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND Exists('$(GameSMAPIAndroidDir)') AND !Exists('$(GameSMAPIAndroidDir)\0Harmony.dll')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' is missing '0Harmony.dll'." />
+		<Error Condition="'$(GameSMAPIAndroidDir)' != '' AND Exists('$(GameSMAPIAndroidDir)') AND !Exists('$(GameSMAPIAndroidDir)\SMAPI.Toolkit.CoreInterfaces.dll')"
+			Text="GameSMAPIAndroidDir='$(GameSMAPIAndroidDir)' is missing 'SMAPI.Toolkit.CoreInterfaces.dll'." />
+	</Target>
+
+	<!-- ModBuildConfig 4.4.0 expects smapi-internal\*, but the local reference folder is flat -->
+	<Target Name="UseFlatAndroidReferenceLayout" BeforeTargets="ResolveAssemblyReferences">
+		<ItemGroup>
+			<Reference Remove="0Harmony" />
+			<Reference Remove="SMAPI.Toolkit.CoreInterfaces" />
+			<Reference Include="0Harmony">
+				<HintPath>$(GameSMAPIAndroidDir)\0Harmony.dll</HintPath>
+				<Private>false</Private>
+			</Reference>
+			<Reference Include="SMAPI.Toolkit.CoreInterfaces">
+				<HintPath>$(GameSMAPIAndroidDir)\SMAPI.Toolkit.CoreInterfaces.dll</HintPath>
+				<Private>false</Private>
+			</Reference>
+		</ItemGroup>
+	</Target>
+
+	<!-- Only run device deploy/launch after the whole build succeeds -->
+	<Target Name="PostBuild" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
 		<Exec Command="&quot;$(ProjectDir)PostBuild.cmd&quot;" />
 	</Target>
 </Project>

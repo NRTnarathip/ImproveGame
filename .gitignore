@@ -10,6 +10,9 @@
 *.userosscache
 *.sln.docstates
 
+# Local Android reference config (see game.local.props.example)
+game.local.props
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
